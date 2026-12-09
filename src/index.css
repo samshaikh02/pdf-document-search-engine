@@ -2,14 +2,76 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: 'Plus Jakarta Sans', 'Noto Sans Gujarati', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Gujarati', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #f5f6fb;
+    background-image:
+      radial-gradient(60rem 40rem at 110% -10%, rgba(99, 102, 241, 0.10), transparent 60%),
+      radial-gradient(50rem 35rem at -10% 110%, rgba(124, 58, 237, 0.08), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: #c7d2fe;
+    color: #1e1b4b;
+  }
+}
+
+@layer components {
+  /* Surfaces */
+  .ui-card {
+    @apply bg-white border border-slate-200/80 rounded-2xl shadow-soft;
+  }
+
+  .ui-card-hover {
+    @apply transition duration-300 hover:shadow-lift hover:-translate-y-0.5;
+  }
+
+  /* Buttons */
+  .ui-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl text-xs font-semibold transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40;
+  }
+
+  .ui-btn-primary {
+    @apply ui-btn px-4 py-2.5 bg-indigo-600 text-white shadow-glow hover:bg-indigo-500 active:bg-indigo-700;
+  }
+
+  .ui-btn-ghost {
+    @apply ui-btn px-4 py-2.5 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 hover:border-slate-300;
+  }
+
+  /* Inputs */
+  .ui-input {
+    @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-800 placeholder-slate-400 transition focus:outline-none focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10;
+  }
+
+  /* Badges */
+  .ui-badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none;
+  }
+
+  /* Faint grid overlay for hero panels */
+  .ui-grid {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(70% 70% at 30% 20%, black, transparent 85%);
+    -webkit-mask-image: radial-gradient(70% 70% at 30% 20%, black, transparent 85%);
+  }
 }
 
 /* Custom scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
@@ -17,9 +79,12 @@ body {
 ::-webkit-scrollbar-thumb {
   background: #cbd5e1;
   border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
+  background-clip: content-box;
 }
 
 /* Highlight style for matched query terms */

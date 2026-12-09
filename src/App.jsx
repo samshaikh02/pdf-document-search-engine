@@ -4,11 +4,11 @@ import { db, getStorageStats } from './services/db';
 import { queueManager } from './services/queueManager';
 
 // Cloud Services
-import { 
-  fetchCloudDocuments, 
-  fetchCloudSearchHistory, 
-  getCloudStorageStats, 
-  subscribeToCloudDocuments 
+import {
+  fetchCloudDocuments,
+  fetchCloudSearchHistory,
+  getCloudStorageStats,
+  subscribeToCloudDocuments
 } from './services/cloudDb';
 import { isSupabaseConfigured } from './services/supabaseClient';
 
@@ -54,7 +54,7 @@ export default function App() {
 
   // Reactive IndexedDB data for local mode
   const localDocuments = useLiveQuery(() => db.documents.toArray()) || [];
-  const localSearchHistory = useLiveQuery(() => 
+  const localSearchHistory = useLiveQuery(() =>
     db.searchHistory.orderBy('timestamp').reverse().limit(50).toArray()
   ) || [];
 
@@ -79,19 +79,19 @@ export default function App() {
     } catch (err) {
       console.warn('Error refreshing cloud data:', err);
     }
-  }, []);
+}, []);
 
-  // Refresh Local Storage stats
-  const updateLocalStorage = useCallback(async () => {
-    const stats = await getStorageStats();
-    setLocalStorageStats(stats);
-  }, []);
+// Refresh Local Storage stats
+const updateLocalStorage = useCallback(async () => {
+  const stats = await getStorageStats();
+  setLocalStorageStats(stats);
+}, []);
 
-  // Cloud Realtime Subscription: listens to changes from any computer
-  useEffect(() => {
-    if (!isSupabaseConfigured()) return;
+// Cloud Realtime Subscription: listens to changes from any computer
+useEffect(() => {
+  if (!isSupabaseConfigured()) return;
 
-    refreshCloudData();
+  refreshCloudData();
 
     // Subscribe to realtime database changes (inserts, updates, deletes across all devices)
     const unsubscribeRealtime = subscribeToCloudDocuments(() => {
@@ -101,154 +101,154 @@ export default function App() {
     return () => {
       unsubscribeRealtime();
     };
-  }, [refreshCloudData]);
+}, [refreshCloudData]);
 
-  // Listen to queue changes & update storage
-  useEffect(() => {
+// Listen to queue changes & update storage
+useEffect(() => {
+  if (isCloudActive) {
+    refreshCloudData();
+  } else {
+    updateLocalStorage();
+  }
+
+  const unsubscribeQueue = queueManager.subscribe(() => {
+    setQueueState(queueManager.getState());
     if (isCloudActive) {
       refreshCloudData();
     } else {
       updateLocalStorage();
     }
+  });
 
-    const unsubscribeQueue = queueManager.subscribe(() => {
-      setQueueState(queueManager.getState());
-      if (isCloudActive) {
-        refreshCloudData();
-      } else {
-        updateLocalStorage();
-      }
-    });
+  return unsubscribeQueue;
+}, [isCloudActive, refreshCloudData, updateLocalStorage]);
 
-    return unsubscribeQueue;
-  }, [isCloudActive, refreshCloudData, updateLocalStorage]);
+// Quick search handler from header or dashboard
+const handlePerformSearch = (query) => {
+  setSearchQuery(query);
+  setActiveTab('search');
+};
 
-  // Quick search handler from header or dashboard
-  const handlePerformSearch = (query) => {
-    setSearchQuery(query);
-    setActiveTab('search');
-  };
+// Open PDF viewer modal directly on target page with optional highlights and cloud storage path
+const handleOpenViewer = (docId, pageNumber = 1, highlightQuery = '', storagePath = null, docName = null) => {
+  setViewerState({
+    isOpen: true,
+    docId,
+    page: pageNumber,
+    highlight: highlightQuery,
+    storagePath,
+    docName
+  });
+};
 
-  // Open PDF viewer modal directly on target page with optional highlights and cloud storage path
-  const handleOpenViewer = (docId, pageNumber = 1, highlightQuery = '', storagePath = null, docName = null) => {
-    setViewerState({
-      isOpen: true,
-      docId,
-      page: pageNumber,
-      highlight: highlightQuery,
-      storagePath,
-      docName
-    });
-  };
+const handleCloseViewer = () => {
+  setViewerState(prev => ({ ...prev, isOpen: false }));
+};
 
-  const handleCloseViewer = () => {
-    setViewerState(prev => ({ ...prev, isOpen: false }));
-  };
+// Tab Title helper
+const getTabTitle = () => {
+  switch (activeTab) {
+    case 'dashboard': return 'Dashboard Overview';
+    case 'upload': return 'Upload & Cloud Batch Indexing';
+    case 'documents': return 'Document Library';
+    case 'search': return 'Global PDF Search Engine';
+    case 'history': return 'Search History';
+    case 'settings': return 'System Settings';
+    default: return 'DocuSearch Engine';
+  }
+};
 
-  // Tab Title helper
-  const getTabTitle = () => {
-    switch (activeTab) {
-      case 'dashboard': return 'Dashboard Overview';
-      case 'upload': return 'Upload & Cloud Batch Indexing';
-      case 'documents': return 'Document Library';
-      case 'search': return 'Global PDF Search Engine';
-      case 'history': return 'Search History';
-      case 'settings': return 'System Settings';
-      default: return 'DocuSearch Engine';
-    }
-  };
+return (
+  <div className="flex h-screen bg-transparent overflow-hidden font-sans">
+    {/* Sidebar Navigation */}
+    <Sidebar
+      activeTab={activeTab}
+      setActiveTab={setActiveTab}
+      storageStats={activeStorageStats}
+      isCloudActive={isCloudActive}
+    />
 
-  return (
-    <div className="flex h-screen bg-slate-50 overflow-hidden font-sans">
-      {/* Sidebar Navigation */}
-      <Sidebar
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        storageStats={activeStorageStats}
+    {/* Main Content Area */}
+    <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+      {/* Top Header */}
+      <Header
+        activeTabTitle={getTabTitle()}
+        queueState={queueState}
         isCloudActive={isCloudActive}
+        onQuickSearch={handlePerformSearch}
+        onQuickUpload={() => setActiveTab('upload')}
       />
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* Top Header */}
-        <Header
-          activeTabTitle={getTabTitle()}
-          queueState={queueState}
-          isCloudActive={isCloudActive}
-          onQuickSearch={handlePerformSearch}
-          onQuickUpload={() => setActiveTab('upload')}
-        />
+      {/* Dynamic View Scrollable Container */}
+      <main className="flex-1 overflow-y-auto p-6 md:p-8">
+        {activeTab === 'dashboard' && (
+          <DashboardView
+            documents={activeDocuments}
+            searchHistory={activeHistory}
+            storageStats={activeStorageStats}
+            isCloudActive={isCloudActive}
+            onNavigate={setActiveTab}
+            onOpenViewer={handleOpenViewer}
+            onPerformSearch={handlePerformSearch}
+          />
+        )}
 
-        {/* Dynamic View Scrollable Container */}
-        <main className="flex-1 overflow-y-auto p-6 md:p-8">
-          {activeTab === 'dashboard' && (
-            <DashboardView
-              documents={activeDocuments}
-              searchHistory={activeHistory}
-              storageStats={activeStorageStats}
-              isCloudActive={isCloudActive}
-              onNavigate={setActiveTab}
-              onOpenViewer={handleOpenViewer}
-              onPerformSearch={handlePerformSearch}
-            />
-          )}
+        {activeTab === 'upload' && (
+          <UploadView
+            onOpenViewer={handleOpenViewer}
+            storageStats={activeStorageStats}
+            isCloudActive={isCloudActive}
+            onStorageUpdate={isCloudActive ? refreshCloudData : updateLocalStorage}
+            onNavigate={setActiveTab}
+          />
+        )}
 
-          {activeTab === 'upload' && (
-            <UploadView
-              onOpenViewer={handleOpenViewer}
-              storageStats={activeStorageStats}
-              isCloudActive={isCloudActive}
-              onStorageUpdate={isCloudActive ? refreshCloudData : updateLocalStorage}
-              onNavigate={setActiveTab}
-            />
-          )}
+        {activeTab === 'documents' && (
+          <AllDocumentsView
+            documents={activeDocuments}
+            isCloudActive={isCloudActive}
+            onOpenViewer={handleOpenViewer}
+            onNavigate={setActiveTab}
+          />
+        )}
 
-          {activeTab === 'documents' && (
-            <AllDocumentsView
-              documents={activeDocuments}
-              isCloudActive={isCloudActive}
-              onOpenViewer={handleOpenViewer}
-              onNavigate={setActiveTab}
-            />
-          )}
+        {activeTab === 'search' && (
+          <SearchView
+            initialQuery={searchQuery}
+            isCloudActive={isCloudActive}
+            onOpenViewer={handleOpenViewer}
+          />
+        )}
 
-          {activeTab === 'search' && (
-            <SearchView
-              initialQuery={searchQuery}
-              isCloudActive={isCloudActive}
-              onOpenViewer={handleOpenViewer}
-            />
-          )}
+        {activeTab === 'history' && (
+          <SearchHistoryView
+            searchHistory={activeHistory}
+            isCloudActive={isCloudActive}
+            onRepeatSearch={handlePerformSearch}
+          />
+        )}
 
-          {activeTab === 'history' && (
-            <SearchHistoryView
-              searchHistory={activeHistory}
-              isCloudActive={isCloudActive}
-              onRepeatSearch={handlePerformSearch}
-            />
-          )}
-
-          {activeTab === 'settings' && (
-            <SettingsView
-              storageStats={activeStorageStats}
-              isCloudActive={isCloudActive}
-              onStorageUpdate={isCloudActive ? refreshCloudData : updateLocalStorage}
-            />
-          )}
-        </main>
-      </div>
-
-      {/* Integrated PDF Viewer Modal */}
-      {viewerState.isOpen && (
-        <PDFViewerModal
-          docId={viewerState.docId}
-          initialPage={viewerState.page}
-          highlightQuery={viewerState.highlight}
-          storagePath={viewerState.storagePath}
-          docName={viewerState.docName}
-          onClose={handleCloseViewer}
-        />
-      )}
+        {activeTab === 'settings' && (
+          <SettingsView
+            storageStats={activeStorageStats}
+            isCloudActive={isCloudActive}
+            onStorageUpdate={isCloudActive ? refreshCloudData : updateLocalStorage}
+          />
+        )}
+      </main>
     </div>
-  );
+
+    {/* Integrated PDF Viewer Modal */}
+    {viewerState.isOpen && (
+      <PDFViewerModal
+        docId={viewerState.docId}
+        initialPage={viewerState.page}
+        highlightQuery={viewerState.highlight}
+        storagePath={viewerState.storagePath}
+        docName={viewerState.docName}
+        onClose={handleCloseViewer}
+      />
+    )}
+  </div>
+);
 }

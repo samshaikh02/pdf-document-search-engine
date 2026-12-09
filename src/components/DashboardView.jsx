@@ -43,11 +43,13 @@ export default function DashboardView({
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* Welcome Banner & Main Search Bar */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-900 via-indigo-800 to-slate-900 text-white p-8 shadow-xl">
+      <div className="relative overflow-hidden rounded-3xl text-white p-8 shadow-lift ring-1 ring-white/10 bg-[radial-gradient(120%_130%_at_0%_0%,#4f46e5_0%,#312e81_48%,#0b1120_100%)] animate-rise-in">
+        <div className="absolute inset-0 ui-grid" aria-hidden="true" />
+        <div className="absolute -top-24 right-0 h-72 w-72 rounded-full bg-violet-500/25 blur-3xl" aria-hidden="true" />
         <div className="relative z-10 max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-xs font-medium mb-3">
+                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur border border-white/15 text-indigo-100 text-xs font-medium mb-4">
             <Sparkles className="w-3.5 h-3.5 text-indigo-300" />
-            100% Client-Side Engine • IndexedDB & PDF.js • Tesseract OCR
+            100% Client-Side Engine · IndexedDB & PDF.js · Tesseract OCR
           </div>
           <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight mb-2 text-white">
             Search Across All Your PDF Documents
@@ -65,7 +67,7 @@ export default function DashboardView({
                 placeholder='Search for full name, address, number, "Sameed Shaikh", "Ahmedabad", "સમીદ શેખ"...'
                 value={dashboardSearchQuery}
                 onChange={(e) => setDashboardSearchQuery(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-white/40 focus:bg-white/15 transition text-sm font-medium"
+                className="w-full pl-12 pr-4 py-3 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 text-white placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-white/20 focus:border-white/40 focus:bg-white/15 transition text-sm font-medium"
               />
             </div>
             <button
@@ -148,112 +150,91 @@ export default function DashboardView({
 
       {/* Metric Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        {/* Total Uploaded & Remaining Document Capacity */}
-        <div className="p-5 rounded-xl bg-white border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Document Capacity
-            </span>
-            <div className="p-2 rounded-lg bg-indigo-50 text-indigo-600">
-              <FileText className="w-4 h-4" />
+        {[
+          {
+            label: 'Documents',
+            icon: FileText,
+            gradient: 'from-indigo-500 to-violet-500',
+            value: totalUploaded,
+            suffix: <span className="text-xs font-medium text-slate-400">/ {storageStats?.maxDocs || 500}</span>,
+            foot: `${storageStats?.remainingDocCapacity ?? Math.max(0, 500 - totalUploaded)} slots remaining`,
+            footClass: 'text-indigo-600'
+          },
+          {
+            label: 'Indexed',
+            icon: CheckCircle,
+            gradient: 'from-emerald-500 to-teal-500',
+            value: totalIndexed,
+            foot: `${totalPages} pages searchable`
+          },
+          {
+            label: 'Used Storage',
+            icon: HardDrive,
+            gradient: 'from-sky-500 to-blue-500',
+            value: storageStats?.formattedUsage || '0 MB',
+            progress: true
+          },
+          {
+            label: 'Available',
+            icon: FileCheck,
+            gradient: 'from-emerald-500 to-green-500',
+            value: storageStats?.formattedAvailable || '2.00 GB',
+            foot: 'Free budget space'
+          },
+          {
+            label: 'Upload Limits',
+            icon: Layers,
+            gradient: 'from-purple-500 to-fuchsia-500',
+            value: 'Max 25 MB',
+            foot: 'Up to 10 files / batch'
+          }
+        ].map((m) => {
+          const Icon = m.icon;
+          return (
+            <div key={m.label} className="ui-card ui-card-hover p-5 animate-rise-in">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
+                  {m.label}
+                </span>
+                <div className={`w-8 h-8 rounded-xl bg-gradient-to-br ${m.gradient} text-white flex items-center justify-center shadow-soft`}>
+                  <Icon className="w-4 h-4" />
+                </div>
+              </div>
+              <div className="text-[22px] font-bold text-slate-900 leading-none flex items-baseline gap-1.5 tracking-tight">
+                {m.value}{m.suffix}
+              </div>
+              {m.progress ? (
+                <>
+                  <div className="w-full bg-slate-100 rounded-full h-1.5 mt-3 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-500 ${
+                        storageStats?.isStorageCritical
+                          ? 'bg-gradient-to-r from-rose-500 to-red-400'
+                          : storageStats?.isStorageWarning
+                          ? 'bg-gradient-to-r from-amber-500 to-yellow-400'
+                          : 'bg-gradient-to-r from-sky-500 to-blue-500'
+                      }`}
+                      style={{ width: `${Math.min(100, Math.max(2, storageStats?.usagePercent || 2))}%` }}
+                    />
+                  </div>
+                  <p className="text-[11px] text-slate-400 mt-1.5">
+                    {storageStats?.usagePercent || 0}% of {storageStats?.formattedQuota || '2 GB'} budget
+                  </p>
+                </>
+              ) : (
+                <p className={`text-[11px] mt-1.5 font-medium ${m.footClass || 'text-slate-400'}`}>
+                  {m.foot}
+                </p>
+              )}
             </div>
-          </div>
-          <div className="text-2xl font-bold text-slate-800">
-            {totalUploaded}{' '}
-            <span className="text-xs font-normal text-slate-400">/ {storageStats?.maxDocs || 500}</span>
-          </div>
-          <p className="text-xs text-indigo-600 font-medium mt-1">
-            {storageStats?.remainingDocCapacity ?? Math.max(0, 500 - totalUploaded)} slots remaining
-          </p>
-        </div>
-
-        {/* Total Indexed & Searchable */}
-        <div className="p-5 rounded-xl bg-white border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Indexed & Searchable
-            </span>
-            <div className="p-2 rounded-lg bg-emerald-50 text-emerald-600">
-              <CheckCircle className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-2xl font-bold text-slate-800">{totalIndexed}</div>
-          <p className="text-xs text-slate-400 mt-1">
-            {totalPages} total pages indexed
-          </p>
-        </div>
-
-        {/* Used Storage */}
-        <div className="p-5 rounded-xl bg-white border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Used Storage
-            </span>
-            <div className="p-2 rounded-lg bg-sky-50 text-sky-600">
-              <HardDrive className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-2xl font-bold text-slate-800">
-            {storageStats?.formattedUsage || '0 MB'}
-          </div>
-          <div className="w-full bg-slate-100 rounded-full h-1.5 mt-2 overflow-hidden">
-            <div
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                storageStats?.isStorageCritical
-                  ? 'bg-rose-500'
-                  : storageStats?.isStorageWarning
-                  ? 'bg-amber-500'
-                  : 'bg-sky-500'
-              }`}
-              style={{ width: `${Math.min(100, Math.max(2, storageStats?.usagePercent || 2))}%` }}
-            />
-          </div>
-          <p className="text-[11px] text-slate-400 mt-1">
-            {storageStats?.usagePercent || 0}% of {storageStats?.formattedQuota || '2 GB'} budget
-          </p>
-        </div>
-
-        {/* Available Storage */}
-        <div className="p-5 rounded-xl bg-white border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Available Storage
-            </span>
-            <div className="p-2 rounded-lg bg-emerald-50 text-emerald-600">
-              <FileCheck className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-2xl font-bold text-slate-800">
-            {storageStats?.formattedAvailable || '2.00 GB'}
-          </div>
-          <p className="text-xs text-slate-400 mt-1">
-            Free budget space
-          </p>
-        </div>
-
-        {/* Upload Limits Info */}
-        <div className="p-5 rounded-xl bg-white border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Upload Limits
-            </span>
-            <div className="p-2 rounded-lg bg-purple-50 text-purple-600">
-              <Layers className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-xl font-bold text-slate-800">
-            Max 25 MB
-          </div>
-          <p className="text-xs text-slate-400 mt-1">
-            Up to 10 files / batch
-          </p>
-        </div>
+          );
+        })}
       </div>
 
       {/* Quick Actions & Recent Documents Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left 2 Cols: Recently Uploaded Documents */}
-        <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-xs p-6">
+        <div className="lg:col-span-2 ui-card p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="font-bold text-slate-800 text-base">Recently Uploaded Documents</h3>
@@ -371,7 +352,7 @@ export default function DashboardView({
           </div>
 
           {/* Search History Summary */}
-          <div className="p-6 rounded-xl bg-white border border-slate-200 shadow-xs">
+          <div className="ui-card p-6">
             <div className="flex items-center justify-between mb-4">
               <h4 className="font-bold text-slate-800 text-sm">Recent Search History</h4>
               <button

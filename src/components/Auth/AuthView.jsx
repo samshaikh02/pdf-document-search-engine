@@ -8,13 +8,13 @@ import {
   CheckCircle2, 
   AlertCircle, 
   Loader2, 
-  Cloud, 
   ShieldCheck, 
   Database,
   HelpCircle,
   Activity,
   Wand2
 } from 'lucide-react';
+import { LogoMark } from '../Logo';
 import { signUpUser, signInUser, resetUserPassword } from '../../services/authService';
 import { 
   isSupabaseConfigured, 
@@ -147,24 +147,27 @@ export default function AuthView({ onAuthSuccess }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col justify-center items-center p-4 selection:bg-indigo-500 selection:text-white">
+    <div className="min-h-screen bg-slate-950 flex flex-col justify-center items-center p-4 selection:bg-indigo-500 selection:text-white relative overflow-hidden">
       {/* Background Glow */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl" />
-        <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl" />
+        <div className="absolute -top-40 -left-40 w-[28rem] h-[28rem] bg-indigo-600/20 rounded-full blur-3xl" />
+        <div className="absolute -bottom-40 -right-40 w-[28rem] h-[28rem] bg-purple-600/20 rounded-full blur-3xl" />
+        <div className="absolute inset-0 ui-grid opacity-60" />
       </div>
 
       <div className="relative z-10 w-full max-w-md">
         {/* Brand Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-indigo-400 text-white shadow-xl shadow-indigo-500/25 mb-4">
-            <Cloud className="w-7 h-7" />
+          <div className="relative inline-flex mb-4">
+            <div className="absolute inset-0 rounded-2xl bg-indigo-500/40 blur-xl" aria-hidden="true" />
+            <LogoMark className="relative w-16 h-16 drop-shadow-xl" />
           </div>
-          <h1 className="text-2xl font-extrabold text-white tracking-tight">
-            DocuSearch Cloud
+          <h1 className="text-2xl font-extrabold text-white tracking-tight flex items-center justify-center gap-1">
+            <span>Docu</span>
+            <span className="bg-gradient-to-r from-indigo-400 to-violet-400 bg-clip-text text-transparent">Search</span>
           </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Live Synchronized PDF Search Engine across all your devices
+          <p className="text-xs text-slate-400 mt-1.5">
+            Live synchronized PDF search across all your devices
           </p>
         </div>
 

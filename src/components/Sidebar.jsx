@@ -1,14 +1,15 @@
 import React from 'react';
-import { 
-  LayoutDashboard, 
-  UploadCloud, 
-  Files, 
-  Search, 
-  History, 
-  Settings, 
+import {
+  LayoutDashboard,
+  UploadCloud,
+  Files,
+  Search,
+  History,
+  Settings,
   Database,
-  Cloud
+  ShieldCheck
 } from 'lucide-react';
+import Logo from './Logo';
 
 export default function Sidebar({ activeTab, setActiveTab, storageStats, isCloudActive }) {
   const navItems = [
@@ -20,34 +21,36 @@ export default function Sidebar({ activeTab, setActiveTab, storageStats, isCloud
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
 
+  const usagePercent = Math.min(100, Math.max(2, storageStats?.usagePercent || 2));
+
   return (
-    <aside className="w-64 bg-slate-900 border-r border-slate-800 text-slate-300 flex flex-col shrink-0 select-none">
-      {/* Brand Logo & Name */}
-      <div className="h-16 flex items-center px-6 border-b border-slate-800/80 gap-3">
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-indigo-400 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
-          <Search className="w-5 h-5" />
-        </div>
-        <div>
-          <div className="font-bold text-white text-base tracking-tight flex items-center gap-1.5">
-            <span>DocuSearch</span>
-            <span className={`text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded border ${
-              isCloudActive
-                ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
-                : 'bg-indigo-500/20 text-indigo-400 border-indigo-500/30'
-            }`}>
+    <aside className="w-64 relative bg-slate-950 border-r border-white/5 text-slate-300 flex flex-col shrink-0 select-none">
+      {/* Soft brand glow */}
+      <div className="pointer-events-none absolute -top-24 -left-16 h-56 w-56 rounded-full bg-indigo-600/25 blur-3xl" aria-hidden="true" />
+      <div className="pointer-events-none absolute bottom-0 -right-20 h-56 w-56 rounded-full bg-violet-700/20 blur-3xl" aria-hidden="true" />
+
+      {/* Brand */}
+      <div className="relative h-[72px] flex items-center px-5 border-b border-white/5">
+        <Logo
+          subtitle={isCloudActive ? 'Multi-Device Live Sync' : 'Client-Side PDF Engine'}
+          badge={
+            <span
+              className={`ml-0.5 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md border ${
+                isCloudActive
+                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25'
+                  : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/25'
+              }`}
+            >
               {isCloudActive ? 'Cloud' : 'Local'}
             </span>
-          </div>
-          <p className="text-[11px] text-slate-400">
-            {isCloudActive ? 'Multi-Device Live Sync' : 'Client-Side PDF Engine'}
-          </p>
-        </div>
+          }
+        />
       </div>
 
-      {/* Navigation Links */}
-      <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
-        <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-          Main Menu
+      {/* Navigation */}
+      <nav className="relative flex-1 py-5 px-3 space-y-1 overflow-y-auto">
+        <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+          Workspace
         </div>
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -56,57 +59,57 @@ export default function Sidebar({ activeTab, setActiveTab, storageStats, isCloud
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all ${
+              aria-current={isActive ? 'page' : undefined}
+              className={`group relative w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
                 isActive
-                  ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                  ? 'bg-gradient-to-r from-indigo-600 to-indigo-500 text-white shadow-glow'
+                  : 'text-slate-400 hover:text-white hover:bg-white/5'
               }`}
             >
-              <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
-              <span>{item.label}</span>
+              {isActive && (
+                <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-1 rounded-r-full bg-white/80" aria-hidden="true" />
+              )}
+              <Icon className={`w-4 h-4 shrink-0 transition-colors ${isActive ? 'text-white' : 'text-slate-500 group-hover:text-indigo-300'}`} />
+              <span className="truncate">{item.label}</span>
             </button>
           );
         })}
       </nav>
 
-      {/* Storage and System Info at bottom */}
-      <div className="p-4 border-t border-slate-800/80 bg-slate-950/40 space-y-3">
-        {/* Storage Usage indicator */}
-        <div>
-          <div className="flex items-center justify-between text-xs mb-1.5">
-            <span className="flex items-center gap-1 text-slate-400">
+      {/* Storage + status */}
+      <div className="relative p-4 border-t border-white/5 space-y-3">
+        <div className="rounded-xl bg-white/[0.03] border border-white/5 p-3">
+          <div className="flex items-center justify-between text-xs mb-2">
+            <span className="flex items-center gap-1.5 text-slate-400 font-medium">
               <Database className="w-3.5 h-3.5 text-indigo-400" />
               {isCloudActive ? 'Cloud Storage' : 'Storage Budget'}
             </span>
-            <span className="font-mono text-slate-300 text-[11px]">
+            <span className="font-mono text-slate-300 text-[10px]">
               {storageStats?.formattedUsage || '0 MB'} / {storageStats?.formattedQuota || '2 GB'}
             </span>
           </div>
-          <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+          <div className="w-full bg-white/10 rounded-full h-1.5 overflow-hidden">
             <div
-              className={`h-1.5 rounded-full transition-all duration-300 ${
+              className={`h-full rounded-full transition-all duration-500 ${
                 storageStats?.isStorageCritical
-                  ? 'bg-rose-500'
+                  ? 'bg-gradient-to-r from-rose-500 to-red-400'
                   : storageStats?.isStorageWarning
-                  ? 'bg-amber-500'
-                  : 'bg-indigo-500'
+                  ? 'bg-gradient-to-r from-amber-500 to-yellow-400'
+                  : 'bg-gradient-to-r from-indigo-500 to-violet-400'
               }`}
-              style={{ width: `${Math.min(100, Math.max(2, storageStats?.usagePercent || 2))}%` }}
+              style={{ width: `${usagePercent}%` }}
             />
           </div>
-          <div className="flex items-center justify-between text-[10px] text-slate-400 mt-1 font-mono">
+          <div className="flex items-center justify-between text-[10px] text-slate-500 mt-2 font-mono">
             <span>{storageStats?.formattedAvailable || '2 GB'} free</span>
             <span>{storageStats?.remainingDocCapacity ?? 500} docs left</span>
           </div>
         </div>
 
-        {/* Security / Multi-Device Badge */}
-        <div className="flex items-center gap-2 p-2 rounded-lg bg-emerald-950/30 border border-emerald-800/40 text-[11px] text-emerald-300">
-          <Cloud className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="flex items-center gap-2 px-1 text-[11px] text-slate-400">
+          <ShieldCheck className={`w-3.5 h-3.5 shrink-0 ${isCloudActive ? 'text-emerald-400' : 'text-indigo-400'}`} />
           <span className="leading-tight">
-            {isCloudActive 
-              ? 'Multi-Device Public Cloud. Access from any computer.' 
-              : 'Local IndexedDB. Client-side storage.'}
+            {isCloudActive ? 'Private cloud · RLS protected' : 'Local IndexedDB · on-device'}
           </span>
         </div>
       </div>
